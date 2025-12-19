@@ -1,0 +1,81 @@
+﻿@{
+    ViewData["Title"] = "Smart BMI Saver";
+}
+
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+
+<div class="container mt-5">
+    <h2>🏥 Smart BMI Calculator</h2>
+    <div class="card p-4">
+        <form id="bmiForm">
+            <div class="mb-3">
+                <label>Player Name:</label>
+                <input type="text" id="txtName" class="form-control" placeholder="Enter Name" required />
+            </div>
+            <div class="mb-3">
+                <label>Height (cm):</label>
+                <input type="number" id="txtHeight" class="form-control" placeholder="e.g. 175" required />
+            </div>
+            <div class="mb-3">
+                <label>Weight (kg):</label>
+                <input type="number" id="txtWeight" class="form-control" placeholder="e.g. 70" required />
+            </div>
+            
+            <button type="button" id="btnCheck" class="btn btn-primary">Check BMI</button>
+        </form>
+
+        <div id="resultBox" class="mt-4 p-3 text-white rounded" style="display:none;">
+            <h4>Result: <span id="lblBmi"></span></h4>
+            <p id="lblMessage"></p>
+        </div>
+    </div>
+</div>
+
+<script>
+    $(document).ready(function () {
+        $("#btnCheck").click(function (e) {
+            e.preventDefault(); // 3. 禁止页面刷新
+
+            // 1. 获取输入
+            var name = $("#txtName").val();
+            var height = $("#txtHeight").val();
+            var weight = $("#txtWeight").val();
+
+            if(!name || !height || !weight) {
+                alert("Please fill in all fields!");
+                return;
+            }
+
+            // 2. 发送 AJAX 请求
+            $.ajax({
+                url: '/Home/CalculateAndSave',
+                type: 'POST',
+                data: {
+                    playerName: name,
+                    height: height,
+                    weight: weight
+                },
+                success: function (response) {
+                    // 4. 成功回调
+                    if (response.success) {
+                        $("#lblBmi").text(response.bmi);
+                        $("#lblMessage").text(response.message);
+                        
+                        // 显示结果框
+                        $("#resultBox").show();
+
+                        // 动态样式 (Dynamic Styling)
+                        if (response.isHealthy) {
+                            $("#resultBox").css("background-color", "green"); // 健康变绿
+                        } else {
+                            $("#resultBox").css("background-color", "red");   // 不健康变红
+                        }
+                    }
+                },
+                error: function () {
+                    alert("Error calculating BMI.");
+                }
+            });
+        });
+    });
+</script>
